@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- iOS viewport: prevent zoom on input focus, respect safe areas -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>India Income Tax Calculator FY 2025-26</title>
+
+<!-- PWA / Home Screen -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tax Calc">
+<meta name="application-name" content="Tax Calc">
+<meta name="theme-color" content="#1E90FF">
+
+<!-- SEO & sharing -->
+<meta name="description" content="India Income Tax Calculator FY 2025-26 — New & Old Regime, by Pushpal Banerjee">
+
+<!-- iOS touch icons (inline SVG favicon fallback) -->
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E90FF'/><text y='.9em' font-size='72' x='12'>💰</text></svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E90FF'/><text y='.9em' font-size='72' x='12'>💰</text></svg>">
+
+<!-- Inline PWA manifest -->
+<link rel="manifest" href="data:application/json,{%22name%22:%22India%20Income%20Tax%20Calculator%22,%22short_name%22:%22Tax%20Calc%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23EAF4FF%22,%22theme_color%22:%22%231E90FF%22}">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #1E90FF;
+    --deep: #EAF4FF;
+    --mid: #D6ECFF;
+    --card: #FFFFFF;
+    --gold: #2563EB;
+    --text: #1A2E4A;
+    --muted: #5B82A6;
+    --accent: #0077CC;
+    --green: #0EA5E9;
+    /* iOS safe area */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-box-sizing: border-box; }
+
+  /* Prevent iOS text size adjustment on rotation */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+    /* Smooth momentum scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
+    /* Prevent tap highlight flash */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bg-pattern {
+    position: fixed; inset: 0; z-index: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(30,144,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(14,165,233,0.1) 0%, transparent 50%),
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(0,100,200,0.02) 40px, rgba(0,100,200,0.02) 41px);
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto;
+    padding: calc(40px + var(--safe-top)) calc(20px + var(--safe-right)) calc(40px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  }
+
+  header {
+    text-align: center; margin-bottom: 50px;
+  }
+
+  .flag-bar {
+    display: flex; justify-content: center; gap: 6px; margin-bottom: 20px;
+  }
+  .flag-bar span {
+    display: block; height: 5px; width: 40px; border-radius: 3px;
+  }
+  .flag-bar .s { background: var(--saffron); }
+  .flag-bar .w { background: #fff; }
+  .flag-bar .g { background: var(--green); }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #1E90FF, #0055AA, #56CCF2);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted); margin-top: 8px;
+    font-size: 0.95rem; font-weight: 300; letter-spacing: 1px;
+  }
+
+  .badge {
+    display: inline-block; margin-top: 12px;
+    background: rgba(30,144,255,0.12); border: 1px solid rgba(30,144,255,0.35);
+    color: #1E90FF; padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 500;
+  }
+
+  .regime-toggle {
+    display: -webkit-flex;
+    display: flex;
+    background: rgba(30,144,255,0.08); border-radius: 14px;
+    padding: 5px; margin-bottom: 30px; border: 1px solid rgba(30,144,255,0.2);
+  }
+  .regime-toggle button {
+    -webkit-flex: 1;
+    flex: 1; padding: 12px 8px;
+    min-height: 44px; /* iOS tap target */
+    border: none; background: none;
+    color: var(--muted); cursor: pointer; border-radius: 10px;
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    font-size: 0.85rem; font-weight: 500;
+    transition: all 0.3s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    /* Fallback margin for gap on old Safari */
+    margin: 2px;
+  }
+  .regime-toggle button.active {
+    background: -webkit-linear-gradient(135deg, #1E90FF, #0077CC);
+    background: linear-gradient(135deg, #1E90FF, #0077CC);
+    color: white;
+    -webkit-box-shadow: 0 4px 20px rgba(30,144,255,0.35);
+    box-shadow: 0 4px 20px rgba(30,144,255,0.35);
+  }
+
+  .grid {
+    display: -webkit-grid;
+    display: grid;
+    grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: rgba(255,255,255,0.85); border: 1px solid rgba(30,144,255,0.18);
+    border-radius: 20px; padding: 28px;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-box-shadow: 0 4px 24px rgba(30,144,255,0.07);
+    box-shadow: 0 4px 24px rgba(30,144,255,0.07);
+    -webkit-transition: border-color 0.3s;
+    transition: border-color 0.3s;
+  }
+  .card:hover { border-color: rgba(30,144,255,0.45); }
+  .card.full { grid-column: 1 / -1; }
+
+  .section-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: #1E90FF; margin-bottom: 16px;
+  }
+
+  label {
+    display: block; font-size: 0.82rem; color: var(--muted);
+    margin-bottom: 6px; font-weight: 500;
+  }
+
+  .input-wrap { position: relative; margin-bottom: 16px; }
+  .input-wrap .prefix {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: #1E90FF; font-weight: 600; font-size: 0.95rem;
+  }
+  input[type="number"], select {
+    width: 100%; padding: 12px 14px 12px 30px;
+    background: rgba(30,144,255,0.05); border: 1px solid rgba(30,144,255,0.2);
+    border-radius: 10px; color: var(--text);
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    /* CRITICAL: 16px min prevents iOS auto-zoom on focus */
+    font-size: 16px;
+    transition: all 0.3s;
+    /* Remove iOS default styling */
+    -webkit-appearance: none;
+    appearance: none;
+    /* Prevent iOS inner shadow */
+    -webkit-box-shadow: none;
+    box-shadow: none;
+  }
+  select {
+    padding-left: 14px;
+    /* Fix iOS select arrow */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231E90FF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  input[type="number"]:focus, select:focus {
+    outline: none; border-color: #1E90FF;
+    background: rgba(30,144,255,0.08);
+    -webkit-box-shadow: 0 0 0 3px rgba(30,144,255,0.15);
+    box-shadow: 0 0 0 3px rgba(30,144,255,0.15);
+  }
+  /* Hide number input spinners on iOS/webkit */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .checkbox-group { display: flex; flex-direction: column; gap: 10px; }
+  .check-item {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    gap: 10px;
+    background: rgba(30,144,255,0.05); border-radius: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    cursor: pointer; border: 1px solid transparent;
+    -webkit-transition: all 0.2s;
+    transition: all 0.2s;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .check-item:hover { border-color: rgba(30,144,255,0.35); background: rgba(30,144,255,0.1); }
+  /* Enlarge checkbox tap area on iOS */
+  .check-item input[type="checkbox"] {
+    width: 20px; height: 20px;
+    min-width: 20px;
+    accent-color: #1E90FF;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .check-item span { font-size: 0.85rem; color: var(--text); flex: 1; }
+  .check-item .amt { font-size: 0.75rem; color: var(--accent); font-weight: 600; }
+
+  .calc-btn {
+    width: 100%;
+    min-height: 54px;
+    padding: 16px; border: none; cursor: pointer; border-radius: 12px;
+    background: -webkit-linear-gradient(135deg, #1E90FF 0%, #0077CC 100%);
+    background: linear-gradient(135deg, #1E90FF 0%, #0077CC 100%);
+    color: white;
+    font-family: 'Playfair Display', -apple-system, serif;
+    font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px;
+    -webkit-box-shadow: 0 6px 30px rgba(30,144,255,0.35);
+    box-shadow: 0 6px 30px rgba(30,144,255,0.35);
+    -webkit-transition: all 0.3s;
+    transition: all 0.3s;
+    margin-top: 10px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .calc-btn:hover {
+    -webkit-transform: translateY(-2px);
+    transform: translateY(-2px);
+    -webkit-box-shadow: 0 10px 40px rgba(30,144,255,0.45);
+    box-shadow: 0 10px 40px rgba(30,144,255,0.45);
+  }
+  .calc-btn:active {
+    -webkit-transform: scale(0.98);
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+  .calc-btn.loading { pointer-events: none; opacity: 0.85; }
+  .calc-btn.success {
+    background: -webkit-linear-gradient(135deg, #1a8c4e 0%, #27ae60 100%);
+    background: linear-gradient(135deg, #1a8c4e 0%, #27ae60 100%);
+    -webkit-box-shadow: 0 6px 30px rgba(26,140,78,0.35);
+    box-shadow: 0 6px 30px rgba(26,140,78,0.35);
+  }
+  @-webkit-keyframes pulse-ring {
+    0%   { -webkit-box-shadow: 0 0 0 0 rgba(30,144,255,0.4); box-shadow: 0 0 0 0 rgba(30,144,255,0.4); }
+    70%  { -webkit-box-shadow: 0 0 0 12px rgba(30,144,255,0); box-shadow: 0 0 0 12px rgba(30,144,255,0); }
+    100% { -webkit-box-shadow: 0 0 0 0 rgba(30,144,255,0); box-shadow: 0 0 0 0 rgba(30,144,255,0); }
+  }
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(30,144,255,0.4); }
+    70%  { box-shadow: 0 0 0 12px rgba(30,144,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(30,144,255,0); }
+  }
+  .calc-btn.pulse {
+    -webkit-animation: pulse-ring 0.5s ease-out;
+    animation: pulse-ring 0.5s ease-out;
+  }
+
+  .result-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(214,236,255,0.9));
+    border: 1px solid rgba(30,144,255,0.3);
+    border-radius: 20px; padding: 30px;
+    -webkit-box-shadow: 0 8px 40px rgba(30,144,255,0.12);
+    box-shadow: 0 8px 40px rgba(30,144,255,0.12);
+    display: none;
+    -webkit-animation: slideUp 0.4s ease;
+    animation: slideUp 0.4s ease;
+  }
+  .result-card.show { display: block; }
+
+  @-webkit-keyframes slideUp {
+    from { opacity: 0; -webkit-transform: translateY(20px); transform: translateY(20px); }
+    to { opacity: 1; -webkit-transform: translateY(0); transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.75rem; font-weight: 400; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+  }
+
+  .tax-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 900;
+    background: linear-gradient(135deg, #1E90FF, #0055AA);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1;
+  }
+
+  .tax-breakdown {
+    margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;
+  }
+  .breakdown-item {
+    background: rgba(30,144,255,0.06); border-radius: 10px; padding: 14px;
+    border: 1px solid rgba(30,144,255,0.12);
+  }
+  .breakdown-item .b-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .breakdown-item .b-value { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-top: 4px; }
+  .breakdown-item .b-value.green { color: #0077CC; }
+  .breakdown-item .b-value.red { color: #D93025; }
+
+  .slab-table { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 0.82rem; }
+  .slab-table th { text-align: left; padding: 10px 12px; color: var(--muted); border-bottom: 1px solid rgba(30,144,255,0.15); font-weight: 500; }
+  .slab-table td { padding: 9px 12px; border-bottom: 1px solid rgba(30,144,255,0.07); color: var(--text); }
+  .slab-table tr.active-slab td { background: rgba(30,144,255,0.1); color: #0055AA; font-weight: 600; }
+  .slab-table tr:last-child td { border-bottom: none; }
+
+  .note {
+    margin-top: 20px; padding: 14px; border-radius: 10px;
+    background: rgba(30,144,255,0.08); border: 1px solid rgba(30,144,255,0.25);
+    font-size: 0.78rem; color: #0055AA; line-height: 1.6;
+  }
+  .note strong { color: var(--text); }
+
+  .comparison { margin-top: 20px; }
+  .comp-bar { margin-bottom: 12px; }
+  .comp-bar label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.8rem; }
+  .bar-bg { background: rgba(30,144,255,0.12); border-radius: 6px; height: 10px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; border-radius: 6px;
+    -webkit-transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+  .bar-new { background: -webkit-linear-gradient(left, #1E90FF, #0077CC); background: linear-gradient(90deg, #1E90FF, #0077CC); }
+  .bar-old { background: -webkit-linear-gradient(left, #56CCF2, #2F80ED); background: linear-gradient(90deg, #56CCF2, #2F80ED); }
+
+  /* ── Bifurcation Table ── */
+  .bifur-wrap {
+    margin-top: 28px; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(30,144,255,0.2);
+    -webkit-box-shadow: 0 4px 24px rgba(30,144,255,0.08);
+    box-shadow: 0 4px 24px rgba(30,144,255,0.08);
+  }
+  /* Scrollable table container for small iOS screens */
+  .bifur-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bifur-title {
+    background: linear-gradient(135deg, #1E90FF, #0055AA);
+    color: white; padding: 14px 20px;
+    font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; gap: 8px; letter-spacing: 0.3px;
+  }
+  .bifur-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: white; }
+  .bifur-table thead tr { background: rgba(30,144,255,0.08); }
+  .bifur-table thead {
+    position: -webkit-sticky; /* Safari */
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .bifur-table th {
+    padding: 11px 16px; text-align: left; font-weight: 600;
+    color: #0055AA; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.8px;
+    border-bottom: 2px solid rgba(30,144,255,0.2);
+  }
+  .bifur-table th:last-child { text-align: right; }
+  .bifur-table td {
+    padding: 11px 16px; border-bottom: 1px solid rgba(30,144,255,0.07);
+    color: var(--text); vertical-align: middle;
+  }
+  .bifur-table td:last-child { text-align: right; font-weight: 500; }
+  .bifur-table tr:last-child td { border-bottom: none; }
+  .bifur-table tr:hover td { background: rgba(30,144,255,0.03); }
+  .bifur-table .section-header td {
+    background: rgba(30,144,255,0.06); font-weight: 700;
+    color: #0055AA; font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 1px; padding: 8px 16px;
+    border-bottom: 1px solid rgba(30,144,255,0.15);
+  }
+  .bifur-table .section-header td:last-child { text-align: right; }
+  .bifur-table .subtotal td {
+    background: rgba(30,144,255,0.05); font-weight: 600; color: #004499;
+    border-top: 1px solid rgba(30,144,255,0.2); border-bottom: 1px solid rgba(30,144,255,0.2);
+  }
+  .bifur-table .grand-total td {
+    background: linear-gradient(135deg, rgba(30,144,255,0.12), rgba(0,85,170,0.08));
+    font-weight: 700; color: #003388; font-size: 0.95rem;
+    border-top: 2px solid rgba(30,144,255,0.35);
+  }
+  .bifur-table .deduction-row td:last-child { color: #D93025; }
+  .bifur-table .saving-row td { color: #1a8c4e; font-weight: 600; }
+  .bifur-table .tag {
+    display: inline-block; font-size: 0.68rem; padding: 2px 8px; border-radius: 20px;
+    margin-left: 6px; vertical-align: middle; font-weight: 600;
+  }
+  .bifur-table .tag-blue { background: rgba(30,144,255,0.12); color: #1E90FF; }
+  .bifur-table .tag-red  { background: rgba(217,48,37,0.1); color: #D93025; }
+  .bifur-table .tag-green{ background: rgba(26,140,78,0.1); color: #1a8c4e; }
+  .print-btn {
+    margin-top: 16px; padding: 12px 22px;
+    min-height: 44px; /* iOS tap target */
+    border: 1.5px solid rgba(30,144,255,0.4);
+    background: white; color: #1E90FF; border-radius: 8px; cursor: pointer;
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    transition: all 0.2s;
+    display: -webkit-inline-flex;
+    display: inline-flex;
+    align-items: center; gap: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .print-btn:hover { background: rgba(30,144,255,0.06); border-color: #1E90FF; }
+  @media print {
+    .regime-toggle, .calc-btn, .print-btn, .bg-pattern, header, #ios-install-banner { display: none !important; }
+    .container { padding: 10px; }
+    .card, .result-card { box-shadow: none !important; -webkit-box-shadow: none !important; }
+    /* Safari: preserve background colours when printing */
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    body { background: #fff !important; }
+    .result-card { display: block !important; border: 1px solid #ccc; }
+    .bifur-table th { background: rgba(30,144,255,0.1) !important; }
+    .bifur-table .section-header td { background: rgba(30,144,255,0.06) !important; }
+    .bifur-table .grand-total td { background: rgba(30,144,255,0.12) !important; }
+  }
+  @page {
+    size: A4 portrait;
+    margin: 15mm 12mm;
+  }
+
+  /* ── iOS & Mobile Responsive ── */
+  @media (max-width: 480px) {
+    .container { padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    h1 { font-size: 1.8rem; }
+    .regime-toggle { flex-direction: column; gap: 4px; }
+    .regime-toggle button { font-size: 0.82rem; padding: 10px; }
+    .card { padding: 20px 16px; border-radius: 16px; }
+    .result-card { padding: 20px 16px; }
+    .tax-amount { font-size: 2.4rem; }
+    .tax-breakdown { grid-template-columns: 1fr 1fr; }
+    .bifur-table th, .bifur-table td { padding: 9px 10px; font-size: 0.78rem; }
+    .signature-name { font-size: 1.3rem; }
+    /* Ensure labels don't get too small on iPhone SE */
+    label { font-size: 0.88rem; }
+    .section-label { font-size: 0.68rem; }
+  }
+
+  /* Landscape iPhone safe area */
+  @media (max-height: 450px) and (orientation: landscape) {
+    header { margin-bottom: 20px; }
+    .container { padding-top: 20px; }
+  }
+
+  /* Notch / Dynamic Island phones */
+  @supports (padding: max(0px)) {
+    .container {
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+    }
+    #ios-install-banner {
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+  }
+
+  /* ── Perquisites ── */
+  .perq-item {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(30,144,255,0.13);
+    border-radius: 12px; padding: 14px;
+    -webkit-transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .perq-item:hover {
+    border-color: rgba(30,144,255,0.3);
+    -webkit-box-shadow: 0 2px 12px rgba(30,144,255,0.07);
+    box-shadow: 0 2px 12px rgba(30,144,255,0.07);
+  }
+  .perq-item label {
+    font-size: 0.82rem; font-weight: 600; color: #1A2E4A;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .perq-badge {
+    font-size: 0.65rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 20px; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .perq-badge.taxable  { background: rgba(217,48,37,0.1);  color: #C62828; }
+  .perq-badge.partial  { background: rgba(245,124,0,0.12); color: #E65100; }
+  .perq-badge.exempt   { background: rgba(26,140,78,0.1);  color: #1B5E20; }
+  .perq-note {
+    font-size: 0.7rem; color: #5B82A6; line-height: 1.55;
+    margin-top: -8px; margin-bottom: 4px;
+  }
+  @media (max-width: 640px) {
+    .perq-grid { grid-template-columns: 1fr !important; }
+  }
+
+  /* Signature Footer */
+  .signature-footer {
+    text-align: center;
+    margin-top: 48px;
+    padding: 28px 20px 40px;
+  }
+  .signature-footer::before {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #1E90FF, transparent);
+    margin: 0 auto 20px;
+  }
+  .signature-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .signature-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #1E90FF, #0055AA);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.5px;
+  }
+  .signature-underline {
+    width: 200px;
+    height: 2px;
+    margin: 8px auto 0;
+    background: linear-gradient(90deg, transparent, rgba(30,144,255,0.45), transparent);
+    border-radius: 2px;
+  }
+  .signature-dot {
+    width: 7px;
+    height: 7px;
+    background: #1E90FF;
+    border-radius: 50%;
+    margin: 12px auto 0;
+    box-shadow: 0 0 10px rgba(30,144,255,0.5);
+  }
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="container">
+
+  <header>
+    <div class="flag-bar"><span class="s"></span><span class="w"></span><span class="g"></span></div>
+    <h1>Income Tax Calculator</h1>
+    <p class="subtitle">India • Finance Act 2025 • AY 2026–27</p>
+    <span class="badge">FY 2025–26</span>
+  </header>
+
+  <!-- Regime Toggle -->
+  <div class="regime-toggle">
+    <button class="active" onclick="setRegime('new', this)">New Tax Regime (Default)</button>
+    <button onclick="setRegime('old', this)">Old Tax Regime</button>
+    <button onclick="setRegime('both', this)">Compare Both</button>
+  </div>
+
+  <div class="grid">
+    <!-- Personal Info -->
+    <div class="card">
+      <div class="section-label">Personal Details</div>
+      <label>Assessment Year</label>
+      <select><option>AY 2026–27 (FY 2025–26)</option></select>
+      <br>
+      <label>Category</label>
+      <select id="category">
+        <option value="general">Individual (Below 60)</option>
+        <option value="senior">Senior Citizen (60–80)</option>
+        <option value="supersenior">Super Senior (Above 80)</option>
+      </select>
+      <br>
+      <label>Gross Annual Income</label>
+      <div class="input-wrap">
+        <span class="prefix">₹</span>
+        <input type="number" id="income" placeholder="e.g. 1500000" min="0">
+      </div>
+    </div>
+
+    <!-- Income Sources + Perquisites -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="section-label">Other Income &amp; Perquisites (Sec 17)</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;" class="perq-grid">
+
+        <!-- Left col: Other Income -->
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#0077CC;margin-bottom:12px;">💰 Income Components</div>
+          <label>HRA Received (part of CTC)</label>
+          <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="hra" placeholder="0" min="0"></div>
+          <label>Special / Other Allowances</label>
+          <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="allowances" placeholder="0" min="0"></div>
+          <label>Interest Income (FD, Savings, Bonds)</label>
+          <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="interest" placeholder="0" min="0"></div>
+        </div>
+
+        <!-- Right col: Perquisites intro -->
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#0077CC;margin-bottom:12px;">🏢 Perquisites — Taxable (Sec 17(2))</div>
+          <div style="background:rgba(30,144,255,0.05);border:1px solid rgba(30,144,255,0.15);border-radius:10px;padding:12px;font-size:0.78rem;color:#5B82A6;line-height:1.7;">
+            Perquisites are non-cash benefits provided by your employer. They are added to your <strong style="color:#1A2E4A;">gross taxable salary</strong>. Enter the <em>taxable value</em> of each benefit as assessed or declared.
+            <br><br>
+            <span style="color:#D93025;font-weight:600;">⚠ Partly-exempt perquisites</span> (like car, laptop) — enter only the <strong style="color:#1A2E4A;">taxable portion</strong> after exemption.
+          </div>
+        </div>
+      </div>
+
+      <!-- Perquisites Grid -->
+      <div style="margin-top:20px;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#0055AA;background:rgba(30,144,255,0.07);border:1px solid rgba(30,144,255,0.18);border-radius:8px;padding:8px 14px;margin-bottom:14px;">
+          Enter Taxable Value of Perquisites Below
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="perq-grid">
+
+          <!-- Rent-free / Concessional Accommodation -->
+          <div class="perq-item">
+            <label>🏠 Rent-Free / Concessional Accommodation
+              <span class="perq-badge taxable">Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqAccom" placeholder="Taxable value (Rule 3)" min="0"></div>
+            <div class="perq-note">Govt: 7.5–15% of salary. Private: Actual lease or 15% of salary, whichever is lower.</div>
+          </div>
+
+          <!-- Company Car -->
+          <div class="perq-item">
+            <label>🚗 Company Car (Personal Use)
+              <span class="perq-badge partial">Partly Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqCar" placeholder="Taxable value after exemption" min="0"></div>
+            <div class="perq-note">Small car (&lt;1.6L): ₹1,800/mo. Large car: ₹2,400/mo. If employer pays fuel+driver add ₹900/mo extra.</div>
+          </div>
+
+          <!-- Interest-Free / Concessional Loan -->
+          <div class="perq-item">
+            <label>💳 Interest-Free / Concessional Loan
+              <span class="perq-badge taxable">Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqLoan" placeholder="Taxable interest value" min="0"></div>
+            <div class="perq-note">Taxable = (SBI lending rate − concessional rate) × outstanding loan amount. Exempt if loan ≤ ₹20,000.</div>
+          </div>
+
+          <!-- Free / Subsidised Meals -->
+          <div class="perq-item">
+            <label>🍽️ Free / Subsidised Meals
+              <span class="perq-badge partial">Partly Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqMeals" placeholder="Taxable portion" min="0"></div>
+            <div class="perq-note">Exempt up to ₹50 per meal (during working hours). Amount above ₹50/meal is taxable.</div>
+          </div>
+
+          <!-- ESOP / Sweat Equity Shares -->
+          <div class="perq-item">
+            <label>📈 ESOP / Sweat Equity Shares
+              <span class="perq-badge taxable">Taxable at Allotment</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqEsop" placeholder="FMV − Exercise Price" min="0"></div>
+            <div class="perq-note">Taxable as perquisite = FMV on exercise date − Amount paid by employee. TDS deducted by employer.</div>
+          </div>
+
+          <!-- Club Membership / Recreational -->
+          <div class="perq-item">
+            <label>🏌️ Club Membership / Recreational Facility
+              <span class="perq-badge taxable">Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqClub" placeholder="Annual membership cost" min="0"></div>
+            <div class="perq-note">Health club / sports facility for employee and family is fully taxable as perquisite.</div>
+          </div>
+
+          <!-- Domestic Help / Servants -->
+          <div class="perq-item">
+            <label>🧹 Domestic Help Provided by Employer
+              <span class="perq-badge taxable">Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqServant" placeholder="Actual salary paid to servants" min="0"></div>
+            <div class="perq-note">Cost of gardener, sweeper, watchman or any domestic help borne by employer is fully taxable.</div>
+          </div>
+
+          <!-- Free Gas / Electricity / Water -->
+          <div class="perq-item">
+            <label>⚡ Free Gas / Electricity / Water
+              <span class="perq-badge taxable">Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqUtility" placeholder="Annual utility amount" min="0"></div>
+            <div class="perq-note">Actual cost borne by employer for gas, electricity or water supply for employee's residence is taxable.</div>
+          </div>
+
+          <!-- Employer-Paid Life Insurance Premium -->
+          <div class="perq-item">
+            <label>🛡️ Employer-Paid Life Insurance (Non-statutory)
+              <span class="perq-badge taxable">Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqInsurance" placeholder="Annual premium paid by employer" min="0"></div>
+            <div class="perq-note">Premium paid by employer for employee's personal life / term insurance is a taxable perquisite.</div>
+          </div>
+
+          <!-- Medical Reimbursement (above exemption) -->
+          <div class="perq-item">
+            <label>🏥 Medical Reimbursement (Taxable Portion)
+              <span class="perq-badge partial">Partly Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqMedical" placeholder="Amount above ₹15,000 exempt limit" min="0"></div>
+            <div class="perq-note">Medical reimbursement up to ₹15,000/yr is exempt (Old Regime). Amount exceeding that limit is taxable.</div>
+          </div>
+
+          <!-- Education for Children -->
+          <div class="perq-item">
+            <label>🎓 Children's Education / School Fees
+              <span class="perq-badge partial">Partly Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqEdu" placeholder="Taxable amount (above ₹1,000/child/mo)" min="0"></div>
+            <div class="perq-note">Exempt up to ₹1,000/month per child (max 2 children). Amount beyond this threshold is taxable.</div>
+          </div>
+
+          <!-- Other Taxable Perquisites -->
+          <div class="perq-item">
+            <label>📦 Other Taxable Perquisites / Benefits
+              <span class="perq-badge taxable">Taxable</span>
+            </label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" id="perqOther" placeholder="Any other employer benefit" min="0"></div>
+            <div class="perq-note">Gift vouchers &gt;₹5,000, personal credit card expenses reimbursed, movable assets provided, etc.</div>
+          </div>
+
+        </div>
+
+        <!-- Perquisites total preview -->
+        <div id="perq-total-bar" style="display:none;margin-top:16px;padding:14px 18px;background:linear-gradient(135deg,rgba(30,144,255,0.08),rgba(0,85,170,0.05));border:1px solid rgba(30,144,255,0.22);border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:0.82rem;font-weight:600;color:#0055AA;">Total Perquisites Added to Gross Salary</span>
+          <span id="perq-total-val" style="font-size:1.1rem;font-weight:700;color:#1E90FF;">₹ 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deductions Card — restructured with regime-aware sections -->
+    <div class="card" id="deductions-card" style="grid-column: 1 / -1;">
+      <div class="section-label">Deductions &amp; Exemptions</div>
+
+      <!-- ── AVAILABLE IN BOTH REGIMES ── -->
+      <div class="ded-regime-header" style="
+        background: linear-gradient(135deg, rgba(30,144,255,0.1), rgba(0,85,170,0.07));
+        border: 1px solid rgba(30,144,255,0.25); border-radius: 10px;
+        padding: 8px 14px; margin-bottom: 12px; font-size:0.72rem; font-weight:700;
+        letter-spacing:1.5px; text-transform:uppercase; color:#0055AA;">
+        ✅ Available in Both Regimes (New &amp; Old)
+      </div>
+
+      <div class="checkbox-group" id="both-regime-deductions">
+        <!-- 80CCD(2): NPS Employer -->
+        <div style="background:rgba(30,144,255,0.04); border:1px solid rgba(30,144,255,0.12); border-radius:10px; padding:12px 14px; margin-bottom:4px;">
+          <label style="font-size:0.82rem; color:#1A2E4A; font-weight:600; margin-bottom:6px; display:block;">
+            80CCD(2) — NPS Employer Contribution
+            <span style="float:right; font-size:0.72rem; color:#0077CC; font-weight:700;">Max 10%/14% of Basic+DA</span>
+          </label>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span>
+            <input type="number" id="nps80ccd2" placeholder="Enter employer NPS contribution" min="0">
+          </div>
+          <div style="font-size:0.7rem;color:#5B82A6;">Private sector: max 10% of Basic+DA &nbsp;|&nbsp; Govt employees: max 14%</div>
+        </div>
+
+        <!-- Agnipath 80CCH -->
+        <label class="check-item">
+          <input type="checkbox" id="secAgnipath">
+          <span>80CCH — Agnipath Scheme (Agniveer Corpus)</span>
+          <span class="amt">100% Exempt</span>
+        </label>
+        <div id="agnipath-wrap" style="display:none; padding:0 4px 4px;">
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span>
+            <input type="number" id="agnipathAmt" placeholder="Total corpus amount deposited" min="0">
+          </div>
+          <div style="font-size:0.7rem;color:#5B82A6;">Entire amount deposited in Agniveer Corpus Fund is exempt u/s 80CCH</div>
+        </div>
+
+        <!-- Leave Encashment -->
+        <label class="check-item">
+          <input type="checkbox" id="secLeave">
+          <span>Leave Encashment — Non-Govt. Employee (Retirement)</span>
+          <span class="amt">Max ₹25L</span>
+        </label>
+        <div id="leave-wrap" style="display:none; padding:0 4px 4px;">
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span>
+            <input type="number" id="leaveAmt" placeholder="Leave encashment amount received" min="0">
+          </div>
+          <div style="font-size:0.7rem;color:#5B82A6;">Exemption capped at ₹25,00,000 for non-govt employees u/s 10(10AA)</div>
+        </div>
+
+        <!-- Family Pension -->
+        <label class="check-item">
+          <input type="checkbox" id="secFamilyPension">
+          <span>Family Pension Deduction u/s 57(iia)</span>
+          <span class="amt">1/3rd or ₹25K</span>
+        </label>
+        <div id="familypension-wrap" style="display:none; padding:0 4px 4px;">
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span>
+            <input type="number" id="familyPensionAmt" placeholder="Annual family pension received" min="0">
+          </div>
+          <div style="font-size:0.7rem;color:#5B82A6;">Deduction = lower of 1/3rd of pension or ₹25,000 per year</div>
+        </div>
+      </div>
+
+      <!-- ── OLD REGIME ONLY ── -->
+      <div class="ded-regime-header" id="old-only-header" style="
+        background: rgba(90,130,180,0.08); border: 1px solid rgba(90,130,180,0.2);
+        border-radius: 10px; padding: 8px 14px; margin: 16px 0 12px; font-size:0.72rem;
+        font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#5B82A6;">
+        🔒 Old Regime Only — Not Available Under New Regime
+      </div>
+
+      <div id="old-only-deductions" style="transition: opacity 0.3s;">
+        <div class="checkbox-group">
+          <label class="check-item">
+            <input type="checkbox" id="sec80c">
+            <span>80C — PPF, ELSS, EPF, LIC, NSC, ULIP, etc.</span>
+            <span class="amt">Max ₹1.5L</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="sec80d">
+            <span>80D — Health Insurance Premium</span>
+            <span class="amt">Max ₹25K</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="sec80ccd">
+            <span>80CCD(1B) — NPS Self Contribution</span>
+            <span class="amt">Max ₹50K</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="sec24b">
+            <span>Sec 24(b) — Home Loan Interest</span>
+            <span class="amt">Max ₹2L</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="hraex">
+            <span>HRA Exemption u/s 10(13A)</span>
+            <span class="amt">As applicable</span>
+          </label>
+        </div>
+        <br>
+        <label>Other Deductions — 80G, 80E, 80TTA, etc. (Old Regime)</label>
+        <div class="input-wrap"><span class="prefix">₹</span>
+          <input type="number" id="other_ded" placeholder="0" min="0">
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Info -->
+    <div class="card">
+      <div class="section-label">Quick Reference</div>
+      <div id="slab-reference">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculate Button -->
+  <div style="margin: 24px 0;">
+    <button class="calc-btn" id="calcBtn" onclick="onCalculateClick()">Calculate My Tax →</button>
+    <div id="error-msg" style="display:none;margin-top:10px;padding:12px 16px;background:rgba(217,48,37,0.08);border:1px solid rgba(217,48,37,0.25);border-radius:10px;color:#D93025;font-size:0.85rem;font-weight:500;">
+      ⚠️ Please enter your Gross Annual Income to calculate tax.
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="result-card" id="results">
+    <div class="result-headline">Total Tax Payable (incl. cess)</div>
+    <div class="tax-amount" id="final-tax">₹0</div>
+    <div class="tax-breakdown" id="breakdown"></div>
+    <div id="comparison-section" class="comparison"></div>
+
+    <!-- Detailed Bifurcation Table -->
+    <div class="bifur-wrap" id="bifur-wrap">
+      <div class="bifur-title">
+        <span>📊</span> Detailed Tax Computation — Bifurcation Statement
+      </div>
+      <div class="bifur-table-scroll">
+        <table class="bifur-table">
+          <thead>
+            <tr>
+              <th style="width:50%">Particulars</th>
+              <th>Section / Note</th>
+              <th>Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="bifur-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+
+    <div class="note" id="tax-note"></div>
+  </div>
+
+  <!-- iOS Install Banner -->
+  <div id="ios-install-banner" style="display:none; position:fixed; bottom:0; left:0; right:0; z-index:9999;
+    background:white; border-top:1px solid rgba(30,144,255,0.2); padding:14px 20px;
+    padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+    -webkit-box-shadow:0 -4px 20px rgba(30,144,255,0.12); box-shadow:0 -4px 20px rgba(30,144,255,0.12);
+    display:none; align-items:center; gap:12px;">
+    <div style="font-size:2rem; line-height:1;">💰</div>
+    <div style="flex:1;">
+      <div style="font-weight:700; font-size:0.9rem; color:#1A2E4A;">Add to Home Screen</div>
+      <div style="font-size:0.75rem; color:#5B82A6; margin-top:2px;">Tap <strong>Share</strong> then <strong>"Add to Home Screen"</strong> for app-like access</div>
+    </div>
+    <button onclick="document.getElementById('ios-install-banner').style.display='none'"
+      style="border:none; background:rgba(30,144,255,0.1); color:#1E90FF; border-radius:8px;
+      padding:8px 12px; font-size:0.8rem; font-weight:600; cursor:pointer; -webkit-appearance:none;
+      touch-action:manipulation; min-width:44px; min-height:44px;">✕</button>
+  </div>
+
+  <!-- Signature Footer -->
+  <div class="signature-footer">
+    <div class="signature-label">Created by</div>
+    <div class="signature-name">Pushpal Banerjee</div>
+    <div class="signature-underline"></div>
+    <div class="signature-dot"></div>
+  </div>
+
+</div>
+
+<script>
+let currentRegime = 'new';
+
+function setRegime(r, btn) {
+  currentRegime = r;
+  document.querySelectorAll('.regime-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // "Both Regimes" deductions — always enabled regardless of regime
+  const bothSection = document.getElementById('both-regime-deductions');
+  if (bothSection) {
+    bothSection.style.opacity = '1';
+    bothSection.style.pointerEvents = 'auto';
+  }
+
+  // Old Regime Only section — disable when New Regime is selected
+  const oldSection = document.getElementById('old-only-deductions');
+  const oldHeader  = document.getElementById('old-only-header');
+  const isNew = (r === 'new');
+  if (oldSection) {
+    oldSection.style.opacity  = isNew ? '0.38' : '1';
+    oldSection.style.pointerEvents = isNew ? 'none' : 'auto';
+  }
+  if (oldHeader) {
+    oldHeader.style.opacity = isNew ? '0.5' : '1';
+  }
+
+  renderSlabs();
+  document.getElementById('results').classList.remove('show');
+}
+
+// ─────────────────────────────────────────────────────────────
+// CROSS-BROWSER UTILITIES (Chrome + Safari compatible)
+// ─────────────────────────────────────────────────────────────
+
+// 1. Safe sessionStorage — Safari Private Mode blocks it, wrap in try/catch
+var _storage = {};
+function safeStorageGet(key) {
+  try { return sessionStorage.getItem(key); }
+  catch(e) { return _storage[key] || null; }
+}
+function safeStorageSet(key, val) {
+  try { sessionStorage.setItem(key, val); }
+  catch(e) { _storage[key] = val; }
+}
+
+// 2. Indian number formatter — en-IN locale not supported on old iOS Safari
+function formatINR(n) {
+  try {
+    var s = Math.floor(Math.abs(n)).toLocaleString('en-IN');
+    // Verify it actually formatted with Indian commas (old Safari returns Western)
+    if (s.indexOf(',') === -1 && Math.abs(n) >= 1000) throw new Error('no-locale');
+    return s;
+  } catch(e) {
+    // Manual Indian number formatting fallback
+    var str = Math.floor(Math.abs(n)).toString();
+    if (str.length <= 3) return str;
+    var last3 = str.slice(-3);
+    var rest = str.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    return rest + ',' + last3;
+  }
+}
+
+// 3. Smooth scroll polyfill — Safari ignores scrollIntoView({behavior:'smooth'})
+function smoothScrollTo(element) {
+  if (!element) return;
+  var target = element.getBoundingClientRect().top + window.pageYOffset - 20;
+  var start  = window.pageYOffset;
+  var distance = target - start;
+  var duration = 520;
+  var startTime = null;
+  // Check native support first (Chrome, modern Safari 14+)
+  if ('scrollBehavior' in document.documentElement.style) {
+    window.scrollTo({ top: target, behavior: 'smooth' });
+    return;
+  }
+  // Fallback easing animation for older Safari
+  function easeInOut(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+  function step(timestamp) {
+    if (!startTime) startTime = timestamp;
+    var progress = Math.min((timestamp - startTime) / duration, 1);
+    window.scrollTo(0, start + distance * easeInOut(progress));
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// 4. Indian rupee display formatter (uses safe INR formatter above)
+function fmt(n) {
+  n = Math.round(n);
+  if (n >= 10000000) return '₹' + (n/10000000).toFixed(2) + ' Cr';
+  if (n >= 100000)   return '₹' + (n/100000).toFixed(2) + ' L';
+  return '₹' + formatINR(n);
+}
+// ─────────────────────────────────────────────────────────────
+
+// New Regime Slabs FY 2025-26 (Finance Act 2025)
+// Nil slab raised to ₹4L; 87A rebate up to ₹60,000 for income ≤ ₹12L
+const newSlabs = [
+  { min: 0,        max: 400000,  rate: 0  },
+  { min: 400000,   max: 800000,  rate: 5  },
+  { min: 800000,   max: 1200000, rate: 10 },
+  { min: 1200000,  max: 1600000, rate: 15 },
+  { min: 1600000,  max: 2000000, rate: 20 },
+  { min: 2000000,  max: 2400000, rate: 25 },
+  { min: 2400000,  max: Infinity,rate: 30 },
+];
+
+// Old Regime Slabs
+function getOldSlabs(cat) {
+  const base = cat === 'supersenior' ? 500000 : cat === 'senior' ? 300000 : 250000;
+  return [
+    { min: 0,       max: base,    rate: 0 },
+    { min: base,    max: 500000,  rate: 5 },
+    { min: 500000,  max: 1000000, rate: 20 },
+    { min: 1000000, max: Infinity, rate: 30 },
+  ];
+}
+
+function computeTax(income, slabs) {
+  let tax = 0;
+  const details = [];
+  for (const slab of slabs) {
+    if (income <= slab.min) break;
+    const taxable = Math.min(income, slab.max) - slab.min;
+    const t = taxable * slab.rate / 100;
+    tax += t;
+    details.push({ ...slab, taxable, t });
+  }
+  return { tax, details };
+}
+
+function getSurcharge(income, tax) {
+  if (income > 50000000) return tax * 0.37;
+  if (income > 20000000) return tax * 0.25;
+  if (income > 10000000) return tax * 0.15;
+  if (income > 5000000) return tax * 0.10;
+  return 0;
+}
+
+function renderSlabs() {
+  const cat = document.getElementById('category').value;
+  const slabs = currentRegime === 'old' ? getOldSlabs(cat) : newSlabs;
+  let html = '<table class="slab-table"><thead><tr><th>Income Range</th><th>Rate</th></tr></thead><tbody>';
+  for (const s of slabs) {
+    const from = fmt(s.min);
+    const to = s.max === Infinity ? 'Above' : fmt(s.max);
+    html += `<tr><td>${from} – ${s.max === Infinity ? 'Above' : to}</td><td>${s.rate}%</td></tr>`;
+  }
+  html += '</tbody></table>';
+  document.getElementById('slab-reference').innerHTML = html;
+}
+
+function onCalculateClick() {
+  const incomeRaw = parseFloat(document.getElementById('income').value) || 0;
+  const btn = document.getElementById('calcBtn');
+  const errMsg = document.getElementById('error-msg');
+
+  if (incomeRaw <= 0) {
+    errMsg.style.display = 'block';
+    btn.classList.add('pulse');
+    setTimeout(() => btn.classList.remove('pulse'), 600);
+    document.getElementById('income').focus();
+    return;
+  }
+
+  errMsg.style.display = 'none';
+
+  // Loading state
+  btn.classList.add('loading');
+  btn.textContent = 'Calculating...';
+
+  setTimeout(() => {
+    calculate();
+    btn.classList.remove('loading');
+    btn.classList.add('success');
+    btn.textContent = '✓ Tax Calculated!';
+    // Cross-browser smooth scroll (Safari ignores behavior:'smooth' on scrollIntoView)
+    smoothScrollTo(document.getElementById('results'));
+    setTimeout(() => {
+      btn.classList.remove('success');
+      btn.textContent = 'Calculate My Tax →';
+    }, 2500);
+  }, 300);
+}
+
+function calculate() {
+  renderSlabs();
+  const incomeRaw = parseFloat(document.getElementById('income').value) || 0;
+
+  const cat = document.getElementById('category').value;
+  const catLabel = cat === 'senior' ? 'Senior Citizen (60–80)' : cat === 'supersenior' ? 'Super Senior (80+)' : 'Individual (Below 60)';
+  const hra = parseFloat(document.getElementById('hra').value) || 0;
+  const allowances = parseFloat(document.getElementById('allowances').value) || 0;
+  const interest = parseFloat(document.getElementById('interest').value) || 0;
+
+  // ── Perquisites (Sec 17(2)) — added to gross salary ──
+  const perqAccom     = parseFloat(document.getElementById('perqAccom').value)     || 0;
+  const perqCar       = parseFloat(document.getElementById('perqCar').value)       || 0;
+  const perqLoan      = parseFloat(document.getElementById('perqLoan').value)      || 0;
+  const perqMeals     = parseFloat(document.getElementById('perqMeals').value)     || 0;
+  const perqEsop      = parseFloat(document.getElementById('perqEsop').value)      || 0;
+  const perqClub      = parseFloat(document.getElementById('perqClub').value)      || 0;
+  const perqServant   = parseFloat(document.getElementById('perqServant').value)   || 0;
+  const perqUtility   = parseFloat(document.getElementById('perqUtility').value)   || 0;
+  const perqInsurance = parseFloat(document.getElementById('perqInsurance').value) || 0;
+  const perqMedical   = parseFloat(document.getElementById('perqMedical').value)   || 0;
+  const perqEdu       = parseFloat(document.getElementById('perqEdu').value)       || 0;
+  const perqOther     = parseFloat(document.getElementById('perqOther').value)     || 0;
+  const totalPerqs    = perqAccom + perqCar + perqLoan + perqMeals + perqEsop +
+                        perqClub + perqServant + perqUtility + perqInsurance +
+                        perqMedical + perqEdu + perqOther;
+
+  // Gross = Salary + Interest + Perquisites
+  let grossIncome = incomeRaw + interest + totalPerqs;
+
+  // Update perquisites total bar
+  const perqBar = document.getElementById('perq-total-bar');
+  const perqVal = document.getElementById('perq-total-val');
+  if (perqBar && perqVal) {
+    perqBar.style.display = 'flex';
+    perqVal.textContent = fmt(totalPerqs);
+  }
+
+  // Old Regime Deductions breakdown
+  const ded80c         = document.getElementById('sec80c').checked ? 150000 : 0;
+  const ded80d         = document.getElementById('sec80d').checked ? 25000 : 0;
+  const ded80ccd       = document.getElementById('sec80ccd').checked ? 50000 : 0;
+  const ded24b         = document.getElementById('sec24b').checked ? 200000 : 0;
+  const dedHRA         = document.getElementById('hraex').checked ? Math.min(hra, grossIncome * 0.5) : 0;
+  // 80CCD(2): NPS Employer Contribution — available in BOTH regimes, capped at input value
+  const nps80ccd2Raw   = parseFloat(document.getElementById('nps80ccd2').value) || 0;
+  const ded80ccd2      = Math.min(nps80ccd2Raw, grossIncome * 0.14); // max 14% of gross as a proxy
+  // Agnipath 80CCH: full corpus exempt
+  const agnipathRaw    = document.getElementById('secAgnipath').checked ? (parseFloat(document.getElementById('agnipathAmt').value) || 0) : 0;
+  const dedAgnipath    = agnipathRaw; // 100% exempt under 80CCH
+  // Leave Encashment: max ₹25L for non-govt (Sec 10(10AA))
+  const leaveRaw       = document.getElementById('secLeave').checked ? (parseFloat(document.getElementById('leaveAmt').value) || 0) : 0;
+  const dedLeave       = Math.min(leaveRaw, 2500000);
+  // Family Pension: 1/3rd or ₹25,000, whichever is lower (Sec 57(iia))
+  const familyPensRaw  = document.getElementById('secFamilyPension').checked ? (parseFloat(document.getElementById('familyPensionAmt').value) || 0) : 0;
+  const dedFamilyPens  = familyPensRaw > 0 ? Math.min(Math.round(familyPensRaw / 3), 25000) : 0;
+  // Other deductions
+  const dedOther       = parseFloat(document.getElementById('other_ded').value) || 0;
+  const oldStdDed      = 50000;
+
+  // 80CCD(2) is allowed in both regimes — subtract from gross before computing taxable
+  const grossAfterCCD2 = Math.max(0, grossIncome - ded80ccd2);
+
+  let oldDeductions = oldStdDed + ded80c + ded80d + ded80ccd + ded24b + dedHRA + dedAgnipath + dedLeave + dedFamilyPens + dedOther;
+
+  const newStd = 75000;
+  // New Regime: standard deduction + 80CCD(2) already deducted + Agnipath + Leave Encashment + Family Pension
+  const newBothRegimeDeds = dedAgnipath + dedLeave + dedFamilyPens;
+  const newTaxableIncome  = Math.max(0, grossAfterCCD2 - newStd - newBothRegimeDeds);
+  // Old Regime: all deductions apply (Agnipath + Leave + Family Pension already included in oldDeductions)
+  const oldTaxableIncome  = Math.max(0, grossAfterCCD2 - oldDeductions);
+
+  function fullTax(taxable, slabs, regime) {
+    let rebate = 0;
+    let { tax, details } = computeTax(taxable, slabs);
+    // FY 2025-26: New Regime — rebate up to ₹60,000 for taxable income ≤ ₹12L
+    if (regime === 'new' && taxable <= 1200000) rebate = Math.min(tax, 60000);
+    // Old Regime — rebate up to ₹12,500 for taxable income ≤ ₹5L (unchanged)
+    if (regime === 'old' && taxable <= 500000) rebate = Math.min(tax, 12500);
+    tax = Math.max(0, tax - rebate);
+    const surcharge = getSurcharge(taxable, tax);
+    const taxAfterSurcharge = tax + surcharge;
+    const cess = taxAfterSurcharge * 0.04;
+    return { tax, rebate, surcharge, cess, total: taxAfterSurcharge + cess, details };
+  }
+
+  const newResult = fullTax(newTaxableIncome, newSlabs, 'new');
+  const oldResult = fullTax(oldTaxableIncome, getOldSlabs(cat), 'old');
+
+  const effectiveRegime = currentRegime;
+  let display;
+  if (effectiveRegime === 'new' || effectiveRegime === 'both') {
+    display = newResult;
+  } else {
+    display = oldResult;
+  }
+
+  const primaryTax = effectiveRegime === 'both' ? Math.min(newResult.total, oldResult.total) : display.total;
+  const displayTaxableIncome = effectiveRegime === 'old' ? oldTaxableIncome : newTaxableIncome;
+  const displayDeductions = effectiveRegime === 'old' ? oldDeductions : newStd;
+
+  const res = document.getElementById('results');
+  res.classList.add('show');
+  if (effectiveRegime === 'both') {
+    document.getElementById('final-tax').innerHTML = fmt(Math.min(newResult.total, oldResult.total))
+      + '<span style="font-size:1rem;color:var(--muted);margin-left:12px">Best Option</span>';
+  } else {
+    document.getElementById('final-tax').textContent = fmt(primaryTax);
+  }
+
+  const effRate = grossIncome > 0 ? (primaryTax / grossIncome * 100).toFixed(2) : 0;
+  const netIncome = grossIncome - primaryTax;
+  const monthlyTax = (primaryTax / 12).toFixed(0);
+
+  // Summary cards
+  document.getElementById('breakdown').innerHTML = `
+    <div class="breakdown-item">
+      <div class="b-label">Gross Income</div>
+      <div class="b-value">${fmt(grossIncome)}</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="b-label">Taxable Income</div>
+      <div class="b-value">${fmt(displayTaxableIncome)}</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="b-label">Base Tax</div>
+      <div class="b-value red">${fmt(display.tax)}</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="b-label">Surcharge</div>
+      <div class="b-value">${fmt(display.surcharge)}</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="b-label">Health & Edu Cess (4%)</div>
+      <div class="b-value">${fmt(display.cess)}</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="b-label">Effective Tax Rate</div>
+      <div class="b-value">${effRate}%</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="b-label">In-Hand (Post Tax)</div>
+      <div class="b-value green">${fmt(netIncome)}</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="b-label">Monthly Tax (TDS)</div>
+      <div class="b-value">${fmt(Number(monthlyTax))}</div>
+    </div>
+  `;
+
+  // Comparison bars
+  const maxTax = Math.max(newResult.total, oldResult.total);
+  let compHTML = '';
+  if (effectiveRegime === 'both') {
+    const saving = Math.abs(newResult.total - oldResult.total);
+    const winner = newResult.total <= oldResult.total ? 'New Regime' : 'Old Regime';
+    compHTML = `
+      <h3 style="font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:14px;color:var(--accent)">Regime Comparison</h3>
+      <div class="comp-bar">
+        <label><span>New Regime</span><span style="color:#1E90FF">${fmt(newResult.total)}</span></label>
+        <div class="bar-bg"><div class="bar-fill bar-new" style="width:${maxTax > 0 ? (newResult.total/maxTax*100) : 0}%"></div></div>
+      </div>
+      <div class="comp-bar">
+        <label><span>Old Regime</span><span style="color:#2F80ED">${fmt(oldResult.total)}</span></label>
+        <div class="bar-bg"><div class="bar-fill bar-old" style="width:${maxTax > 0 ? (oldResult.total/maxTax*100) : 0}%"></div></div>
+      </div>
+      <p style="margin-top:12px;font-size:0.85rem;color:#0055AA">
+        ✦ <strong style="color:#1A2E4A">${winner}</strong> saves you <strong style="color:#1a8c4e">${fmt(saving)}</strong> in taxes.
+      </p>
+    `;
+  }
+  document.getElementById('comparison-section').innerHTML = compHTML;
+
+  // ── BUILD BIFURCATION TABLE ──
+  const regime = effectiveRegime === 'old' ? 'Old' : 'New';
+  const usedResult = display;
+  const usedTaxable = displayTaxableIncome;
+
+  // For "both" mode show both columns
+  const isBoth = effectiveRegime === 'both';
+
+  function row(label, note, val, cls='') {
+    const valStr = val === null ? '—' : (typeof val === 'number' ? fmtPlain(val) : val);
+    return `<tr class="${cls}"><td>${label}</td><td style="color:#5B82A6;font-size:0.8rem">${note}</td><td>${valStr}</td></tr>`;
+  }
+  function sectionHead(title) {
+    return `<tr class="section-header"><td colspan="2">${title}</td><td></td></tr>`;
+  }
+  function subTotalRow(label, val, cls='subtotal') {
+    return `<tr class="${cls}"><td><strong>${label}</strong></td><td></td><td><strong>${fmtPlain(val)}</strong></td></tr>`;
+  }
+
+  function fmtPlain(n) {
+    if (n === 0) return '₹ —';
+    const abs = Math.abs(n);
+    let str;
+    if (abs >= 10000000) str = '₹ ' + (abs/10000000).toFixed(2) + ' Cr';
+    else if (abs >= 100000) str = '₹ ' + (abs/100000).toFixed(2) + ' L';
+    else str = '₹ ' + abs.toLocaleString('en-IN');
+    return n < 0 ? `<span style="color:#D93025">(${str})</span>` : str;
+  }
+
+  // Determine which deductions to show
+  const isNew = !isBoth && effectiveRegime === 'new';
+  const isOld = !isBoth && effectiveRegime === 'old';
+
+  // Slab-wise tax rows for primary display
+  const primarySlabs = isBoth ? newSlabs : (isOld ? getOldSlabs(cat) : newSlabs);
+  const primaryTaxable = isBoth ? newTaxableIncome : usedTaxable;
+  const { details: slabDetails } = computeTax(primaryTaxable, primarySlabs);
+
+  let rows = '';
+
+  // SECTION A: INCOME
+  rows += sectionHead('A. Income Details — Sec 17');
+  rows += row('Salary / Business Income', 'Sec 17(1)', incomeRaw);
+  if (allowances > 0)    rows += row('Special / Other Allowances', 'Sec 17(1)', allowances);
+  if (interest > 0)      rows += row('Interest Income (FD / Savings)', 'Sec 56(2)', interest);
+  if (hra > 0)           rows += row('HRA Received', 'Part of salary — Sec 17(1)', hra);
+
+  // Perquisites sub-section
+  if (totalPerqs > 0) {
+    rows += `<tr style="background:rgba(30,144,255,0.03)"><td colspan="3" style="padding:6px 16px;font-size:0.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#0077CC;">Perquisites — Sec 17(2)</td></tr>`;
+    if (perqAccom > 0)     rows += row('&nbsp;&nbsp;Rent-Free / Concessional Accommodation', 'Rule 3 — Taxable', perqAccom);
+    if (perqCar > 0)       rows += row('&nbsp;&nbsp;Company Car (Personal Use)', 'Rule 3(2) — Taxable portion', perqCar);
+    if (perqLoan > 0)      rows += row('&nbsp;&nbsp;Interest-Free / Concessional Loan', 'Rule 3(7)(i)', perqLoan);
+    if (perqMeals > 0)     rows += row('&nbsp;&nbsp;Free / Subsidised Meals', 'Rule 3(7)(iii) — Above ₹50/meal', perqMeals);
+    if (perqEsop > 0)      rows += row('&nbsp;&nbsp;ESOP / Sweat Equity Shares', 'Sec 17(2)(vi) — FMV − Exercise Price', perqEsop);
+    if (perqClub > 0)      rows += row('&nbsp;&nbsp;Club Membership / Recreation', 'Rule 3(7)(vi) — Fully taxable', perqClub);
+    if (perqServant > 0)   rows += row('&nbsp;&nbsp;Domestic Help (Servant/Gardener)', 'Rule 3(3) — Fully taxable', perqServant);
+    if (perqUtility > 0)   rows += row('&nbsp;&nbsp;Free Gas / Electricity / Water', 'Rule 3(4) — Fully taxable', perqUtility);
+    if (perqInsurance > 0) rows += row('&nbsp;&nbsp;Employer-Paid Life Insurance Premium', 'Rule 3(7)(ii) — Taxable', perqInsurance);
+    if (perqMedical > 0)   rows += row('&nbsp;&nbsp;Medical Reimbursement (Taxable)', 'Proviso to Sec 17(2) — Above ₹15,000', perqMedical);
+    if (perqEdu > 0)       rows += row('&nbsp;&nbsp;Children Education / School Fees', 'Rule 3(5) — Above ₹1,000/child/mo', perqEdu);
+    if (perqOther > 0)     rows += row('&nbsp;&nbsp;Other Taxable Perquisites / Benefits', 'Sec 17(2) — Miscellaneous', perqOther);
+    rows += `<tr class="subtotal"><td><strong>Total Perquisites (Sec 17(2))</strong></td><td></td><td><strong>${fmtPlain(totalPerqs)}</strong></td></tr>`;
+  }
+
+  rows += subTotalRow('Gross Total Income (Salary + Perquisites)', grossIncome);
+
+  // SECTION B: DEDUCTIONS
+  rows += sectionHead('B. Deductions Claimed');
+  // 80CCD(2) applies to BOTH regimes — show first
+  if (ded80ccd2 > 0) rows += row('80CCD(2) — NPS Employer Contribution', 'Both Regimes | Max 10%/14% of Basic+DA', -ded80ccd2, 'deduction-row');
+
+  if (isOld || isBoth) {
+    rows += row('Standard Deduction', 'Sec 16(ia)', -oldStdDed, 'deduction-row');
+    if (ded80c > 0)        rows += row('80C — PPF / ELSS / EPF / LIC', 'Max ₹1,50,000', -ded80c, 'deduction-row');
+    if (ded80d > 0)        rows += row('80D — Health Insurance', 'Max ₹25,000', -ded80d, 'deduction-row');
+    if (ded80ccd > 0)      rows += row('80CCD(1B) — NPS Self Contribution', 'Max ₹50,000', -ded80ccd, 'deduction-row');
+    if (ded24b > 0)        rows += row('Sec 24(b) — Home Loan Interest', 'Max ₹2,00,000', -ded24b, 'deduction-row');
+    if (dedHRA > 0)        rows += row('HRA Exemption', 'Sec 10(13A)', -dedHRA, 'deduction-row');
+    if (dedAgnipath > 0)   rows += row('80CCH — Agnipath / Agniveer Corpus', '100% Exempt', -dedAgnipath, 'deduction-row');
+    if (dedLeave > 0)      rows += row('Leave Encashment — Non-Govt Employee', 'Sec 10(10AA) | Max ₹25L', -dedLeave, 'deduction-row');
+    if (dedFamilyPens > 0) rows += row('Family Pension Deduction', `Sec 57(iia) | 1/3rd of ₹${(familyPensRaw).toLocaleString('en-IN')} or ₹25,000`, -dedFamilyPens, 'deduction-row');
+    if (dedOther > 0)      rows += row('Other Deductions (80G, 80E etc.)', 'As applicable', -dedOther, 'deduction-row');
+    rows += subTotalRow('Total Deductions (Old Regime)', -(oldDeductions + ded80ccd2));
+    rows += subTotalRow('Net Taxable Income (Old Regime)', oldTaxableIncome);
+  }
+  if (isNew || isBoth) {
+    rows += row('Standard Deduction (New Regime)', 'Sec 16(ia) — FY25-26', -newStd, 'deduction-row');
+    if (dedAgnipath > 0)   rows += row('80CCH — Agnipath / Agniveer Corpus', '100% Exempt', -dedAgnipath, 'deduction-row');
+    if (dedLeave > 0)      rows += row('Leave Encashment — Non-Govt Employee', 'Sec 10(10AA) | Max ₹25L', -dedLeave, 'deduction-row');
+    if (dedFamilyPens > 0) rows += row('Family Pension Deduction', `Sec 57(iia) | 1/3rd or ₹25,000`, -dedFamilyPens, 'deduction-row');
+    rows += subTotalRow(isBoth ? 'Net Taxable Income (New Regime)' : 'Net Taxable Income', newTaxableIncome);
+  }
+
+  // SECTION C: SLAB-WISE TAX (primary / new regime for both)
+  rows += sectionHead(`C. Slab-wise Tax Computation ${isBoth ? '(New Regime)' : '(' + regime + ' Regime)'}`);
+  if (slabDetails.length === 0) {
+    rows += row('Income falls in Nil slab', '0%', 0);
+  } else {
+    for (const d of slabDetails) {
+      const range = `${fmt(d.min)} – ${d.max === Infinity ? 'Above' : fmt(d.max)}`;
+      rows += row(`Income in slab: ${range}`, `@ ${d.rate}%`, d.t, d.rate === 0 ? '' : 'positive-row');
+    }
+  }
+  rows += subTotalRow('Tax Before Rebate', computeTax(isBoth ? newTaxableIncome : usedTaxable, primarySlabs).tax);
+
+  // Old regime slabs for 'both'
+  if (isBoth) {
+    rows += sectionHead('C2. Slab-wise Tax Computation (Old Regime)');
+    const { details: oldDets } = computeTax(oldTaxableIncome, getOldSlabs(cat));
+    for (const d of oldDets) {
+      const range = `${fmt(d.min)} – ${d.max === Infinity ? 'Above' : fmt(d.max)}`;
+      rows += row(`Income in slab: ${range}`, `@ ${d.rate}%`, d.t, d.rate === 0 ? '' : 'positive-row');
+    }
+    rows += subTotalRow('Tax Before Rebate (Old)', computeTax(oldTaxableIncome, getOldSlabs(cat)).tax);
+  }
+
+  // SECTION D: ADJUSTMENTS
+  rows += sectionHead('D. Adjustments & Levy');
+  const primaryRebate = isBoth ? newResult.rebate : usedResult.rebate;
+  const primarySurcharge = isBoth ? newResult.surcharge : usedResult.surcharge;
+  const primaryCess = isBoth ? newResult.cess : usedResult.cess;
+  const primaryBaseTax = isBoth ? newResult.tax : usedResult.tax;
+  if (primaryRebate > 0)
+    rows += row('Less: Rebate u/s 87A', isBoth ? 'New — taxable ≤ ₹12L' : (effectiveRegime === 'new' ? 'Taxable ≤ ₹12L' : 'Taxable ≤ ₹5L'), -primaryRebate, 'deduction-row');
+  rows += row('Tax After Rebate', '', primaryBaseTax);
+  if (primarySurcharge > 0)
+    rows += row('Add: Surcharge', 'Income > ₹50L', primarySurcharge);
+  rows += row('Add: Health & Education Cess', '4% on Tax + Surcharge', primaryCess);
+
+  if (isBoth) {
+    const oldRebate = oldResult.rebate;
+    const oldSurcharge = oldResult.surcharge;
+    const oldCess = oldResult.cess;
+    rows += sectionHead('D2. Adjustments (Old Regime)');
+    if (oldRebate > 0)
+      rows += row('Less: Rebate u/s 87A', 'Taxable ≤ ₹5L', -oldRebate, 'deduction-row');
+    rows += row('Tax After Rebate', '', oldResult.tax);
+    if (oldSurcharge > 0)
+      rows += row('Add: Surcharge', 'Income > ₹50L', oldSurcharge);
+    rows += row('Add: Health & Education Cess', '4%', oldCess);
+  }
+
+  // SECTION E: SUMMARY
+  rows += sectionHead('E. Final Tax Summary');
+  if (isBoth) {
+    rows += row('Total Tax — New Regime', 'Incl. Surcharge + Cess', newResult.total);
+    rows += row('Total Tax — Old Regime', 'Incl. Surcharge + Cess', oldResult.total);
+    const saving = Math.abs(newResult.total - oldResult.total);
+    const winner = newResult.total <= oldResult.total ? 'New Regime' : 'Old Regime';
+    rows += `<tr class="saving-row"><td>✦ Tax Saving by choosing ${winner}</td><td style="font-size:0.8rem">Recommended</td><td>${fmtPlain(saving)}</td></tr>`;
+    rows += `<tr class="grand-total"><td>✅ Optimal Total Tax Payable</td><td style="font-size:0.8rem">${winner}</td><td>${fmtPlain(Math.min(newResult.total, oldResult.total))}</td></tr>`;
+  } else {
+    rows += row('Total Tax Payable', 'Incl. Surcharge + Cess', usedResult.total);
+    rows += row('Effective Tax Rate', `${effRate}% of Gross Income`, effRate + '%');
+    rows += row('Monthly TDS Liability', 'Annual ÷ 12', Math.round(usedResult.total / 12));
+    rows += row('Net In-Hand Annual Income', 'After All Taxes', netIncome);
+    rows += `<tr class="grand-total"><td>✅ Total Tax Liability (${regime} Regime)</td><td style="font-size:0.8rem">AY 2026–27</td><td>${fmtPlain(usedResult.total)}</td></tr>`;
+  }
+
+  document.getElementById('bifur-body').innerHTML = rows;
+
+  let noteText = `<strong>Note:</strong> This computation is based on Finance Act 2025 for AY 2026–27 (FY 2025–26). `;
+  noteText += `Perquisites u/s 17(2) are added to gross taxable salary before computing tax. Enter <em>taxable value after applicable exemption</em> for partly-exempt perquisites (e.g. car, meals). `;
+  noteText += `New Regime: nil slab up to ₹4L, 87A rebate up to ₹60,000 for taxable income ≤ ₹12L, standard deduction ₹75,000. `;
+  noteText += `Old Regime standard deduction: ₹50,000. 80CCD(2) NPS employer contribution deductible under both regimes. `;
+  noteText += `Leave Encashment exemption capped at ₹25,00,000 (non-govt employees). Family Pension deduction u/s 57(iia): lower of 1/3rd of pension or ₹25,000. `;
+  noteText += `Agnipath/Agniveer corpus fund contribution fully exempt u/s 80CCH. `;
+  if (usedResult.rebate > 0) noteText += `Section 87A rebate of ${fmt(usedResult.rebate)} has been applied. `;
+  noteText += `Marginal Relief and AMT not computed. Consult a CA for precise filing.`;
+  document.getElementById('tax-note').innerHTML = noteText;
+}
+
+// Init — disable old-regime-only section by default (New Regime starts active)
+renderSlabs();
+const oldSectionInit = document.getElementById('old-only-deductions');
+const oldHeaderInit  = document.getElementById('old-only-header');
+if (oldSectionInit) { oldSectionInit.style.opacity = '0.38'; oldSectionInit.style.pointerEvents = 'none'; }
+if (oldHeaderInit)  { oldHeaderInit.style.opacity = '0.5'; }
+
+// Toggle conditional input panels for new deductions
+function togglePanel(checkboxId, wrapId) {
+  const cb = document.getElementById(checkboxId);
+  const wrap = document.getElementById(wrapId);
+  if (cb && wrap) {
+    cb.addEventListener('change', function() {
+      wrap.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+}
+togglePanel('secAgnipath',       'agnipath-wrap');
+togglePanel('secLeave',          'leave-wrap');
+togglePanel('secFamilyPension',  'familypension-wrap');
+
+// ── iOS Install Banner ──
+(function() {
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  // Also catch iPad on iPadOS 13+ which reports as MacOS
+  var isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  var isStandalone = window.navigator.standalone === true;
+  var dismissed = safeStorageGet('ios-banner-dismissed');
+  if ((isIOS || isIPadOS) && !isStandalone && !dismissed) {
+    var banner = document.getElementById('ios-install-banner');
+    if (banner) {
+      banner.style.display = 'flex';
+      // Auto-hide after 8 seconds
+      setTimeout(function() {
+        banner.style.display = 'none';
+        safeStorageSet('ios-banner-dismissed', '1');
+      }, 8000);
+      // Track dismiss button
+      var dismissBtn = banner.querySelector('button');
+      if (dismissBtn) {
+        dismissBtn.addEventListener('click', function() {
+          banner.style.display = 'none';
+          safeStorageSet('ios-banner-dismissed', '1');
+        });
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>
