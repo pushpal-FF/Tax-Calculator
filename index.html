@@ -532,6 +532,56 @@
     .perq-grid { grid-template-columns: 1fr !important; }
   }
 
+  /* ── Capital Gains ── */
+  .cg-section-header {
+    border-radius: 10px; padding: 9px 14px; margin: 14px 0 10px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .cg-section-header.stcg {
+    background: rgba(230, 81, 0, 0.08); border: 1px solid rgba(230,81,0,0.22);
+    color: #BF360C;
+  }
+  .cg-section-header.ltcg {
+    background: rgba(26, 140, 78, 0.08); border: 1px solid rgba(26,140,78,0.22);
+    color: #1B5E20;
+  }
+  .cg-item {
+    background: rgba(255,255,255,0.75);
+    border: 1px solid rgba(30,144,255,0.12);
+    border-radius: 12px; padding: 13px 14px;
+    -webkit-transition: border-color 0.2s;
+    transition: border-color 0.2s;
+    margin-bottom: 6px;
+  }
+  .cg-item:hover { border-color: rgba(30,144,255,0.28); }
+  .cg-item-header {
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .cg-item-title {
+    font-size: 0.83rem; font-weight: 600; color: #1A2E4A;
+  }
+  .cg-rate-badge {
+    font-size: 0.68rem; font-weight: 700; padding: 3px 10px;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .cg-rate-badge.stcg { background: rgba(230,81,0,0.1); color: #BF360C; }
+  .cg-rate-badge.ltcg { background: rgba(26,140,78,0.1); color: #1B5E20; }
+  .cg-note { font-size: 0.7rem; color: #5B82A6; line-height: 1.5; margin-top: 4px; }
+  .cg-total-row {
+    margin-top: 14px; padding: 13px 16px;
+    background: -webkit-linear-gradient(135deg, rgba(30,144,255,0.07), rgba(0,85,170,0.04));
+    background: linear-gradient(135deg, rgba(30,144,255,0.07), rgba(0,85,170,0.04));
+    border: 1px solid rgba(30,144,255,0.18); border-radius: 10px;
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+
   /* Signature Footer */
   .signature-footer {
     text-align: center;
@@ -893,6 +943,119 @@
     </div>
   </div>
 
+  <!-- ── Capital Gains Card ── -->
+  <div class="card" style="margin-top:20px;">
+    <div class="section-label">Capital Gains Tax — Sec 45 &amp; Sec 112A (FY 2025–26)</div>
+    <div style="background:rgba(30,144,255,0.05);border:1px solid rgba(30,144,255,0.15);border-radius:10px;padding:12px 14px;font-size:0.78rem;color:#5B82A6;line-height:1.7;margin-bottom:16px;">
+      Capital gains are taxed <strong style="color:#1A2E4A;">separately from salary income</strong> at special rates. Enter the <em>net gain amount</em> after cost of acquisition. Capital gains tax is added on top of regular income tax.
+      <br><span style="color:#D93025;font-weight:600;">⚠ LTCG on Equity: First ₹1,25,000 is exempt u/s 112A.</span> Enter the total gain — exemption is applied automatically.
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="perq-grid">
+
+      <!-- LEFT: SHORT TERM CAPITAL GAINS -->
+      <div>
+        <div class="cg-section-header stcg">⚡ Short Term Capital Gains (STCG)</div>
+
+        <div class="cg-item">
+          <div class="cg-item-header">
+            <span class="cg-item-title">📈 Equity Shares / Equity MF / ETF</span>
+            <span class="cg-rate-badge stcg">20% — Sec 111A</span>
+          </div>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span><input type="number" id="stcgEquity" placeholder="Gain from equity held &lt; 12 months" min="0"></div>
+          <div class="cg-note">Listed equity / equity MF / ETF held &lt; 12 months (STT paid). Rate raised to 20% w.e.f. 23 Jul 2024.</div>
+        </div>
+
+        <div class="cg-item">
+          <div class="cg-item-header">
+            <span class="cg-item-title">🏦 Debt MF / Bonds / Debentures</span>
+            <span class="cg-rate-badge stcg">Slab Rate</span>
+          </div>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span><input type="number" id="stcgDebt" placeholder="Gain from debt instruments &lt; 36 months" min="0"></div>
+          <div class="cg-note">Added to total income, taxed at applicable slab rate. No special flat rate.</div>
+        </div>
+
+        <div class="cg-item">
+          <div class="cg-item-header">
+            <span class="cg-item-title">🏠 Immovable Property (Land / House)</span>
+            <span class="cg-rate-badge stcg">Slab Rate</span>
+          </div>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span><input type="number" id="stcgProperty" placeholder="Gain from property held &lt; 24 months" min="0"></div>
+          <div class="cg-note">Property / land held &lt; 24 months. Added to income and taxed at slab rates.</div>
+        </div>
+
+        <div class="cg-item">
+          <div class="cg-item-header">
+            <span class="cg-item-title">🥇 Gold / Jewellery / Other Assets</span>
+            <span class="cg-rate-badge stcg">Slab Rate</span>
+          </div>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span><input type="number" id="stcgGold" placeholder="Gain from gold/other assets &lt; 24 months" min="0"></div>
+          <div class="cg-note">Physical gold, jewellery, other assets held &lt; 24 months. Taxed at slab rates.</div>
+        </div>
+
+        <div class="cg-total-row" id="stcg-total-row" style="display:none;">
+          <span style="font-size:0.82rem;font-weight:600;color:#BF360C;">Total STCG Tax (incl. cess)</span>
+          <span id="stcg-total-val" style="font-size:1.05rem;font-weight:700;color:#BF360C;">₹ 0</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: LONG TERM CAPITAL GAINS -->
+      <div>
+        <div class="cg-section-header ltcg">🌿 Long Term Capital Gains (LTCG)</div>
+
+        <div class="cg-item">
+          <div class="cg-item-header">
+            <span class="cg-item-title">📈 Equity Shares / Equity MF / ETF</span>
+            <span class="cg-rate-badge ltcg">12.5% — Sec 112A</span>
+          </div>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span><input type="number" id="ltcgEquity" placeholder="Gain from equity held &gt; 12 months" min="0"></div>
+          <div class="cg-note">Held &gt; 12 months with STT. First ₹1,25,000 exempt. Rate: 12.5% on excess. No indexation (w.e.f. 23 Jul 2024).</div>
+        </div>
+
+        <div class="cg-item">
+          <div class="cg-item-header">
+            <span class="cg-item-title">🏦 Debt MF / Listed Bonds</span>
+            <span class="cg-rate-badge ltcg">12.5% — Sec 112</span>
+          </div>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span><input type="number" id="ltcgDebt" placeholder="Gain from debt held &gt; 36 months" min="0"></div>
+          <div class="cg-note">Debt MF / listed bonds held &gt; 36 months. 12.5% without indexation (Budget 2024 change).</div>
+        </div>
+
+        <div class="cg-item">
+          <div class="cg-item-header">
+            <span class="cg-item-title">🏠 Immovable Property (Land / House)</span>
+            <span class="cg-rate-badge ltcg">12.5% — Sec 112</span>
+          </div>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span><input type="number" id="ltcgProperty" placeholder="Gain from property held &gt; 24 months" min="0"></div>
+          <div class="cg-note">Held &gt; 24 months. 12.5% without indexation. (Older assets: seller may opt 20% with indexation for pre-Jul 2024 acquisitions.)</div>
+        </div>
+
+        <div class="cg-item">
+          <div class="cg-item-header">
+            <span class="cg-item-title">🥇 Gold / Jewellery / SGBs / Others</span>
+            <span class="cg-rate-badge ltcg">12.5% — Sec 112</span>
+          </div>
+          <div class="input-wrap" style="margin-bottom:4px;"><span class="prefix">₹</span><input type="number" id="ltcgGold" placeholder="Gain from gold/other held &gt; 24 months" min="0"></div>
+          <div class="cg-note">Physical gold, jewellery, SGBs, other assets held &gt; 24 months. 12.5% without indexation (w.e.f. 23 Jul 2024).</div>
+        </div>
+
+        <div class="cg-total-row" id="ltcg-total-row" style="display:none;">
+          <span style="font-size:0.82rem;font-weight:600;color:#1B5E20;">Total LTCG Tax (incl. cess)</span>
+          <span id="ltcg-total-val" style="font-size:1.05rem;font-weight:700;color:#1B5E20;">₹ 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grand Capital Gains Summary -->
+    <div id="cg-grand-row" style="display:none;margin-top:16px;padding:14px 18px;background:linear-gradient(135deg,rgba(30,144,255,0.09),rgba(0,55,136,0.06));border:1.5px solid rgba(30,144,255,0.25);border-radius:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div style="font-size:0.82rem;font-weight:700;color:#0055AA;">Total Capital Gains Tax (incl. 4% Cess)</div>
+        <div style="font-size:0.7rem;color:#5B82A6;margin-top:2px;">STCG + LTCG — added to regular income tax in final summary</div>
+      </div>
+      <span id="cg-grand-val" style="font-size:1.25rem;font-weight:800;color:#1E90FF;">₹ 0</span>
+    </div>
+  </div>
+
   <!-- Calculate Button -->
   <div style="margin: 24px 0;">
     <button class="calc-btn" id="calcBtn" onclick="onCalculateClick()">Calculate My Tax →</button>
@@ -903,7 +1066,7 @@
 
   <!-- Results -->
   <div class="result-card" id="results">
-    <div class="result-headline">Total Tax Payable (incl. cess)</div>
+    <div class="result-headline">Total Tax Payable — Income + Capital Gains (incl. cess)</div>
     <div class="tax-amount" id="final-tax">₹0</div>
     <div class="tax-breakdown" id="breakdown"></div>
     <div id="comparison-section" class="comparison"></div>
@@ -1185,6 +1348,55 @@ function calculate() {
     perqVal.textContent = fmt(totalPerqs);
   }
 
+  // ── CAPITAL GAINS (Sec 45 / 111A / 112A / 112) ──
+  // STCG inputs
+  const stcgEquity    = parseFloat(document.getElementById('stcgEquity').value)    || 0; // 20% flat (Sec 111A)
+  const stcgDebt      = parseFloat(document.getElementById('stcgDebt').value)      || 0; // slab rate — add to income
+  const stcgProperty  = parseFloat(document.getElementById('stcgProperty').value)  || 0; // slab rate — add to income
+  const stcgGold      = parseFloat(document.getElementById('stcgGold').value)      || 0; // slab rate — add to income
+
+  // LTCG inputs
+  const ltcgEquityRaw  = parseFloat(document.getElementById('ltcgEquity').value)   || 0; // 12.5% after ₹1.25L exemption
+  const ltcgDebt       = parseFloat(document.getElementById('ltcgDebt').value)     || 0; // 12.5% (Sec 112)
+  const ltcgProperty   = parseFloat(document.getElementById('ltcgProperty').value) || 0; // 12.5% (Sec 112)
+  const ltcgGold       = parseFloat(document.getElementById('ltcgGold').value)     || 0; // 12.5% (Sec 112)
+
+  // LTCG equity exemption: first ₹1,25,000 exempt u/s 112A
+  const ltcgEquityExempt = 125000;
+  const ltcgEquity = Math.max(0, ltcgEquityRaw - ltcgEquityExempt);
+
+  // Slab-rate STCG — these are added to regular taxable income
+  const stcgSlabTotal = stcgDebt + stcgProperty + stcgGold;
+
+  // Tax on flat-rate gains (before cess)
+  const stcgEquityTax  = stcgEquity  * 0.20;            // 20% flat — Sec 111A
+  const ltcgEquityTax  = ltcgEquity  * 0.125;           // 12.5% — Sec 112A
+  const ltcgDebtTax    = ltcgDebt    * 0.125;           // 12.5% — Sec 112
+  const ltcgPropertyTax = ltcgProperty * 0.125;         // 12.5% — Sec 112
+  const ltcgGoldTax    = ltcgGold    * 0.125;           // 12.5% — Sec 112
+
+  // Total capital gains tax before cess
+  const stcgFlatTax    = stcgEquityTax;
+  const ltcgFlatTax    = ltcgEquityTax + ltcgDebtTax + ltcgPropertyTax + ltcgGoldTax;
+  const totalCGTaxBeforeCess = stcgFlatTax + ltcgFlatTax;
+
+  // 4% cess on capital gains tax too
+  const cgCess = totalCGTaxBeforeCess * 0.04;
+  const totalCGTax = totalCGTaxBeforeCess + cgCess;
+
+  const stcgCess   = stcgFlatTax * 0.04;
+  const ltcgCess   = ltcgFlatTax * 0.04;
+  const stcgTotal  = stcgFlatTax + stcgCess;
+  const ltcgTotal  = ltcgFlatTax + ltcgCess;
+
+  // Show/hide CG totals
+  const stcgRow = document.getElementById('stcg-total-row');
+  const ltcgRow = document.getElementById('ltcg-total-row');
+  const cgGrand = document.getElementById('cg-grand-row');
+  if (stcgRow) { stcgRow.style.display = (stcgTotal > 0) ? 'flex' : 'none'; document.getElementById('stcg-total-val').textContent = fmt(stcgTotal); }
+  if (ltcgRow) { ltcgRow.style.display = (ltcgTotal > 0) ? 'flex' : 'none'; document.getElementById('ltcg-total-val').textContent = fmt(ltcgTotal); }
+  if (cgGrand) { cgGrand.style.display = (totalCGTax > 0) ? 'flex' : 'none'; document.getElementById('cg-grand-val').textContent = fmt(totalCGTax); }
+
   // Old Regime Deductions breakdown
   const ded80c         = document.getElementById('sec80c').checked ? 150000 : 0;
   const ded80d         = document.getElementById('sec80d').checked ? 25000 : 0;
@@ -1214,10 +1426,11 @@ function calculate() {
 
   const newStd = 75000;
   // New Regime: standard deduction + 80CCD(2) already deducted + Agnipath + Leave Encashment + Family Pension
+  // + slab-rate STCG is added to regular income (debt/property/gold STCG taxed at slab)
   const newBothRegimeDeds = dedAgnipath + dedLeave + dedFamilyPens;
-  const newTaxableIncome  = Math.max(0, grossAfterCCD2 - newStd - newBothRegimeDeds);
-  // Old Regime: all deductions apply (Agnipath + Leave + Family Pension already included in oldDeductions)
-  const oldTaxableIncome  = Math.max(0, grossAfterCCD2 - oldDeductions);
+  const newTaxableIncome  = Math.max(0, grossAfterCCD2 - newStd - newBothRegimeDeds) + stcgSlabTotal;
+  // Old Regime: all deductions apply
+  const oldTaxableIncome  = Math.max(0, grossAfterCCD2 - oldDeductions) + stcgSlabTotal;
 
   function fullTax(taxable, slabs, regime) {
     let rebate = 0;
@@ -1244,14 +1457,15 @@ function calculate() {
     display = oldResult;
   }
 
-  const primaryTax = effectiveRegime === 'both' ? Math.min(newResult.total, oldResult.total) : display.total;
+  const primaryTax = (effectiveRegime === 'both' ? Math.min(newResult.total, oldResult.total) : display.total) + totalCGTax;
   const displayTaxableIncome = effectiveRegime === 'old' ? oldTaxableIncome : newTaxableIncome;
   const displayDeductions = effectiveRegime === 'old' ? oldDeductions : newStd;
 
   const res = document.getElementById('results');
   res.classList.add('show');
   if (effectiveRegime === 'both') {
-    document.getElementById('final-tax').innerHTML = fmt(Math.min(newResult.total, oldResult.total))
+    const bestRegimeTax = Math.min(newResult.total, oldResult.total) + totalCGTax;
+    document.getElementById('final-tax').innerHTML = fmt(bestRegimeTax)
       + '<span style="font-size:1rem;color:var(--muted);margin-left:12px">Best Option</span>';
   } else {
     document.getElementById('final-tax').textContent = fmt(primaryTax);
@@ -1272,7 +1486,7 @@ function calculate() {
       <div class="b-value">${fmt(displayTaxableIncome)}</div>
     </div>
     <div class="breakdown-item">
-      <div class="b-label">Base Tax</div>
+      <div class="b-label">Income Tax</div>
       <div class="b-value red">${fmt(display.tax)}</div>
     </div>
     <div class="breakdown-item">
@@ -1280,11 +1494,21 @@ function calculate() {
       <div class="b-value">${fmt(display.surcharge)}</div>
     </div>
     <div class="breakdown-item">
-      <div class="b-label">Health & Edu Cess (4%)</div>
+      <div class="b-label">H&amp;E Cess (4%)</div>
       <div class="b-value">${fmt(display.cess)}</div>
     </div>
+    ${totalCGTax > 0 ? `
     <div class="breakdown-item">
-      <div class="b-label">Effective Tax Rate</div>
+      <div class="b-label">STCG Tax</div>
+      <div class="b-value red">${fmt(stcgTotal)}</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="b-label">LTCG Tax</div>
+      <div class="b-value red">${fmt(ltcgTotal)}</div>
+    </div>
+    ` : ''}
+    <div class="breakdown-item">
+      <div class="b-label">Effective Rate</div>
       <div class="b-value">${effRate}%</div>
     </div>
     <div class="breakdown-item">
@@ -1292,7 +1516,7 @@ function calculate() {
       <div class="b-value green">${fmt(netIncome)}</div>
     </div>
     <div class="breakdown-item">
-      <div class="b-label">Monthly Tax (TDS)</div>
+      <div class="b-label">Monthly TDS</div>
       <div class="b-value">${fmt(Number(monthlyTax))}</div>
     </div>
   `;
@@ -1463,33 +1687,97 @@ function calculate() {
     rows += row('Add: Health & Education Cess', '4%', oldCess);
   }
 
-  // SECTION E: SUMMARY
-  rows += sectionHead('E. Final Tax Summary');
+  // SECTION E: SUMMARY (income tax only)
+  rows += sectionHead('E. Income Tax Summary');
   if (isBoth) {
-    rows += row('Total Tax — New Regime', 'Incl. Surcharge + Cess', newResult.total);
-    rows += row('Total Tax — Old Regime', 'Incl. Surcharge + Cess', oldResult.total);
+    rows += row('Income Tax — New Regime', 'Incl. Surcharge + Cess', newResult.total);
+    rows += row('Income Tax — Old Regime', 'Incl. Surcharge + Cess', oldResult.total);
     const saving = Math.abs(newResult.total - oldResult.total);
     const winner = newResult.total <= oldResult.total ? 'New Regime' : 'Old Regime';
-    rows += `<tr class="saving-row"><td>✦ Tax Saving by choosing ${winner}</td><td style="font-size:0.8rem">Recommended</td><td>${fmtPlain(saving)}</td></tr>`;
-    rows += `<tr class="grand-total"><td>✅ Optimal Total Tax Payable</td><td style="font-size:0.8rem">${winner}</td><td>${fmtPlain(Math.min(newResult.total, oldResult.total))}</td></tr>`;
+    rows += `<tr class="saving-row"><td>✦ Salary Tax Saving — ${winner}</td><td style="font-size:0.8rem">Optimal Regime</td><td>${fmtPlain(saving)}</td></tr>`;
+    rows += subTotalRow('Optimal Income Tax (Best Regime)', Math.min(newResult.total, oldResult.total));
   } else {
-    rows += row('Total Tax Payable', 'Incl. Surcharge + Cess', usedResult.total);
-    rows += row('Effective Tax Rate', `${effRate}% of Gross Income`, effRate + '%');
-    rows += row('Monthly TDS Liability', 'Annual ÷ 12', Math.round(usedResult.total / 12));
-    rows += row('Net In-Hand Annual Income', 'After All Taxes', netIncome);
-    rows += `<tr class="grand-total"><td>✅ Total Tax Liability (${regime} Regime)</td><td style="font-size:0.8rem">AY 2026–27</td><td>${fmtPlain(usedResult.total)}</td></tr>`;
+    rows += row(`Income Tax — ${regime} Regime`, 'Incl. Surcharge + Cess', usedResult.total);
+  }
+
+  // SECTION F: CAPITAL GAINS TAX
+  const hasCG = (stcgEquity + stcgDebt + stcgProperty + stcgGold + ltcgEquityRaw + ltcgDebt + ltcgProperty + ltcgGold) > 0;
+  if (hasCG) {
+    rows += sectionHead('F. Capital Gains Tax — Sec 45 / 111A / 112A / 112');
+
+    // STCG sub-header
+    rows += `<tr style="background:rgba(230,81,0,0.04)"><td colspan="3" style="padding:5px 16px;font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#BF360C;">⚡ Short Term Capital Gains</td></tr>`;
+    if (stcgEquity > 0)   rows += row('STCG — Equity / Equity MF / ETF', 'Sec 111A @ 20% (held < 12 mo, STT paid)', stcgEquity);
+    if (stcgEquity > 0)   rows += row('&nbsp;&nbsp;Tax on STCG Equity', '20% flat rate', stcgEquityTax, 'positive-row');
+    if (stcgDebt > 0)     rows += row('STCG — Debt MF / Bonds', 'Added to income — Slab Rate (held < 36 mo)', stcgDebt);
+    if (stcgProperty > 0) rows += row('STCG — Immovable Property', 'Added to income — Slab Rate (held < 24 mo)', stcgProperty);
+    if (stcgGold > 0)     rows += row('STCG — Gold / Jewellery / Others', 'Added to income — Slab Rate (held < 24 mo)', stcgGold);
+    if (stcgSlabTotal > 0) rows += row('&nbsp;&nbsp;Tax on STCG (slab-rate items)', 'Included in slab computation above', null);
+    if (stcgFlatTax > 0) {
+      rows += row('STCG Flat Tax (before cess)', 'Equity @ 20%', stcgFlatTax, 'positive-row');
+      rows += row('Add: Cess on STCG', '4% on STCG flat tax', stcgCess, 'positive-row');
+      rows += subTotalRow('Total STCG Tax Payable', stcgTotal);
+    }
+
+    // LTCG sub-header
+    rows += `<tr style="background:rgba(26,140,78,0.04)"><td colspan="3" style="padding:5px 16px;font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1B5E20;">🌿 Long Term Capital Gains</td></tr>`;
+    if (ltcgEquityRaw > 0) {
+      rows += row('LTCG — Equity / Equity MF / ETF (Gross)', 'Sec 112A — held > 12 mo, STT paid', ltcgEquityRaw);
+      rows += row('Less: Exemption u/s 112A', `First ₹1,25,000 exempt`, -Math.min(ltcgEquityRaw, ltcgEquityExempt), 'deduction-row');
+      rows += row('Taxable LTCG on Equity', '@ 12.5% — no indexation', ltcgEquity);
+      rows += row('&nbsp;&nbsp;Tax on LTCG Equity', '12.5% flat rate', ltcgEquityTax, 'positive-row');
+    }
+    if (ltcgDebt > 0) {
+      rows += row('LTCG — Debt MF / Listed Bonds', 'Sec 112 — held > 36 mo', ltcgDebt);
+      rows += row('&nbsp;&nbsp;Tax on LTCG Debt', '12.5% — no indexation (Budget 2024)', ltcgDebtTax, 'positive-row');
+    }
+    if (ltcgProperty > 0) {
+      rows += row('LTCG — Immovable Property', 'Sec 112 — held > 24 mo', ltcgProperty);
+      rows += row('&nbsp;&nbsp;Tax on LTCG Property', '12.5% — no indexation (w.e.f. 23 Jul 2024)', ltcgPropertyTax, 'positive-row');
+    }
+    if (ltcgGold > 0) {
+      rows += row('LTCG — Gold / Jewellery / SGBs', 'Sec 112 — held > 24 mo', ltcgGold);
+      rows += row('&nbsp;&nbsp;Tax on LTCG Gold', '12.5% — no indexation', ltcgGoldTax, 'positive-row');
+    }
+    if (ltcgFlatTax > 0) {
+      rows += row('LTCG Flat Tax (before cess)', 'All LTCG @ 12.5%', ltcgFlatTax, 'positive-row');
+      rows += row('Add: Cess on LTCG', '4% on LTCG tax', ltcgCess, 'positive-row');
+      rows += subTotalRow('Total LTCG Tax Payable', ltcgTotal);
+    }
+
+    // CG grand total
+    rows += subTotalRow('Total Capital Gains Tax (STCG + LTCG)', totalCGTax);
+  }
+
+  // SECTION G: GRAND TOTAL
+  rows += sectionHead('G. Grand Total — All Taxes Combined');
+  const incomeTaxForGrand = isBoth ? Math.min(newResult.total, oldResult.total) : usedResult.total;
+  if (hasCG) {
+    rows += row('Income Tax on Salary / Regular Income', isBoth ? 'Best Regime selected' : `${regime} Regime`, incomeTaxForGrand);
+    rows += row('Capital Gains Tax (STCG + LTCG)', 'Sec 111A / 112A / 112 + 4% Cess', totalCGTax);
+  }
+  rows += row('Effective Tax Rate', `${effRate}% of Gross Income`, effRate + '%');
+  rows += row('Monthly TDS Liability', 'Annual ÷ 12', Math.round(primaryTax / 12));
+  rows += row('Net In-Hand Annual Income', 'After All Taxes', netIncome);
+  if (isBoth) {
+    const winner2 = newResult.total <= oldResult.total ? 'New Regime' : 'Old Regime';
+    rows += `<tr class="grand-total"><td>✅ Grand Total Tax Payable</td><td style="font-size:0.8rem">${winner2} + CG Tax | AY 2026–27</td><td>${fmtPlain(primaryTax)}</td></tr>`;
+  } else {
+    rows += `<tr class="grand-total"><td>✅ Grand Total Tax Payable</td><td style="font-size:0.8rem">${regime} Regime + CG Tax | AY 2026–27</td><td>${fmtPlain(primaryTax)}</td></tr>`;
   }
 
   document.getElementById('bifur-body').innerHTML = rows;
 
-  let noteText = `<strong>Note:</strong> This computation is based on Finance Act 2025 for AY 2026–27 (FY 2025–26). `;
-  noteText += `Perquisites u/s 17(2) are added to gross taxable salary before computing tax. Enter <em>taxable value after applicable exemption</em> for partly-exempt perquisites (e.g. car, meals). `;
-  noteText += `New Regime: nil slab up to ₹4L, 87A rebate up to ₹60,000 for taxable income ≤ ₹12L, standard deduction ₹75,000. `;
-  noteText += `Old Regime standard deduction: ₹50,000. 80CCD(2) NPS employer contribution deductible under both regimes. `;
-  noteText += `Leave Encashment exemption capped at ₹25,00,000 (non-govt employees). Family Pension deduction u/s 57(iia): lower of 1/3rd of pension or ₹25,000. `;
-  noteText += `Agnipath/Agniveer corpus fund contribution fully exempt u/s 80CCH. `;
-  if (usedResult.rebate > 0) noteText += `Section 87A rebate of ${fmt(usedResult.rebate)} has been applied. `;
-  noteText += `Marginal Relief and AMT not computed. Consult a CA for precise filing.`;
+  let noteText = `<strong>Note:</strong> Finance Act 2025 — AY 2026–27 (FY 2025–26). `;
+  noteText += `<strong>STCG on Equity (Sec 111A):</strong> 20% flat (raised from 15% w.e.f. 23 Jul 2024, STT paid). `;
+  noteText += `<strong>LTCG on Equity (Sec 112A):</strong> 12.5% on gains exceeding ₹1,25,000; no indexation. `;
+  noteText += `<strong>LTCG on Debt/Property/Gold (Sec 112):</strong> 12.5% without indexation (Budget 2024). `;
+  noteText += `<strong>STCG on Debt/Property/Gold:</strong> added to regular income and taxed at applicable slab rates. `;
+  noteText += `New Regime: nil slab up to ₹4L, rebate up to ₹60,000 for taxable income ≤ ₹12L, std. deduction ₹75,000. `;
+  noteText += `Old Regime std. deduction ₹50,000. 80CCD(2) deductible under both regimes. `;
+  noteText += `Leave Encashment capped at ₹25L. Family Pension u/s 57(iia): lower of 1/3rd or ₹25,000. `;
+  if (usedResult.rebate > 0) noteText += `Sec 87A rebate of ${fmt(usedResult.rebate)} applied. `;
+  noteText += `Surcharge, Marginal Relief and AMT not fully computed. Consult a CA for precise filing.`;
   document.getElementById('tax-note').innerHTML = noteText;
 }
 
